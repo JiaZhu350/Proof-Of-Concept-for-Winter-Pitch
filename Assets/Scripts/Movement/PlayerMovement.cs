@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private Rigidbody _rb;
+    [SerializeField] private SpeedLevels _speedLevel;
     [SerializeField] private float _baseSpeed = 10.0f;
     [SerializeField] private LayerMask whatIsGround;
 
@@ -73,7 +74,8 @@ public class PlayerMovement : MonoBehaviour
         if (!_canDash){ return; }
 
         Debug.Log("DASHING");
-        _rb.AddForce(transform.forward.normalized * 20f, ForceMode.Impulse);
+        _rb.AddForce(transform.forward.normalized * 30f, ForceMode.Impulse);
+        _speedLevel.IncreasePoints(10.0f);
         _canDash = false;
     }
 
@@ -94,6 +96,6 @@ public class PlayerMovement : MonoBehaviour
     void Run()
     {
         _moveDirection = transform.forward * _verticalInput + transform.right * _horizontalInput;
-        _rb.AddForce(_moveDirection.normalized * _baseSpeed, ForceMode.Force);
+        _rb.AddForce(_moveDirection.normalized * _baseSpeed * _speedLevel.GetSpeedMult(), ForceMode.Force);
     }
 }
