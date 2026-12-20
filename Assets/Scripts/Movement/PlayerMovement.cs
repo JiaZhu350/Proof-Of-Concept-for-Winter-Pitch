@@ -3,11 +3,19 @@ using UnityEngine.InputSystem;
 
 public class PlayerMovement : MonoBehaviour
 {
+    [Header("Movement Parameters")]
     [SerializeField] private Rigidbody _rb;
     [SerializeField] private SpeedLevels _speedLevel;
     [SerializeField] private float _baseSpeed = 10.0f;
-    [SerializeField] private LayerMask whatIsGround;
+    
+    [Header("Jump Parameters")]
+    [SerializeField] private LayerMask _whatIsGround;
+    [SerializeField] private float _jumpForce = 10.0f;
 
+    [Header("Dash Parameters")]
+    [SerializeField] private float _dashForce = 30.0f;
+    [SerializeField] private float _dashingSpeedInc = 10.0f;
+ 
     private Vector3 _moveDirection;
     private float _horizontalInput;
     private float _verticalInput;
@@ -16,12 +24,14 @@ public class PlayerMovement : MonoBehaviour
     private bool _canDash;
     private bool _isFlying;
 
+    private float _time;
 
     void Start()
     {
         _canJump = false;
         _canDash = false;
         _isFlying = false;
+        _time = 0;
     }
 
     void Update()
@@ -29,16 +39,21 @@ public class PlayerMovement : MonoBehaviour
         _horizontalInput = Input.GetAxisRaw("Horizontal");
         _verticalInput = Input.GetAxisRaw("Vertical");
 
-        if (Physics.Raycast(transform.position, -transform.up, out RaycastHit hit, 1.7f, whatIsGround))
+        if (Physics.Raycast(transform.position, -transform.up, out RaycastHit hit, 1.7f, _whatIsGround))
         {
-            _canJump = true;
-            _canDash = true;
+            if (_time >= 0.2f)
+            {
+                _canJump = true;
+                _canDash = true;
+                _time = 0;   
+            }
             _isFlying = false;
         }
         else
         {
             _isFlying = true;
         }
+        _time += Time.deltaTime;
 
         if (Keyboard.current.spaceKey.wasPressedThisFrame)
         {
@@ -49,6 +64,7 @@ public class PlayerMovement : MonoBehaviour
         {
             Dash();
         }
+
     }
 
     void FixedUpdate()
@@ -74,8 +90,8 @@ public class PlayerMovement : MonoBehaviour
         if (!_canDash){ return; }
 
         Debug.Log("DASHING");
-        _rb.AddForce(transform.forward.normalized * 30f, ForceMode.Impulse);
-        _speedLevel.IncreasePoints(10.0f);
+        _rb.AddForce(transform.forward.normalized * _dashForce, ForceMode.Impulse);
+        _speedLevel.IncreasePoints(_dashingSpeedInc);
         _canDash = false;
     }
 
@@ -84,7 +100,7 @@ public class PlayerMovement : MonoBehaviour
         if (!_canJump){ return; }
 
         Debug.Log("JUMPING");
-        _rb.AddForce(transform.up.normalized * 10f, ForceMode.Impulse);
+        _rb.AddForce(transform.up.normalized * _jumpForce, ForceMode.Impulse);
         _canJump = false;
     }
 

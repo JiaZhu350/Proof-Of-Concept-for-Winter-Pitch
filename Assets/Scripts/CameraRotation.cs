@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class CameraRotation : MonoBehaviour
 {
+    [Header("Camera Parameters")]
     [SerializeField] private float senX;
     [SerializeField] private float senY;
     [SerializeField] private Transform _cameraTransform;
