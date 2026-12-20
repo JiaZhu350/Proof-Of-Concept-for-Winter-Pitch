@@ -23,6 +23,7 @@ public class PlayerMovement : MonoBehaviour
     private bool _canJump;
     private bool _canDash;
     private bool _isFlying;
+    private bool _canMove;
 
     private float _time;
 
@@ -32,10 +33,13 @@ public class PlayerMovement : MonoBehaviour
         _canDash = false;
         _isFlying = false;
         _time = 0;
+        _canMove = true;
     }
 
     void Update()
     {
+        if (!_canMove) return;
+
         _horizontalInput = Input.GetAxisRaw("Horizontal");
         _verticalInput = Input.GetAxisRaw("Vertical");
 
@@ -69,6 +73,8 @@ public class PlayerMovement : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (!_canMove) return;
+
         if (!_isFlying)
         {
             Run();
@@ -113,5 +119,39 @@ public class PlayerMovement : MonoBehaviour
     {
         _moveDirection = transform.forward * _verticalInput + transform.right * _horizontalInput;
         _rb.AddForce(_moveDirection.normalized * _baseSpeed * _speedLevel.GetSpeedMult(), ForceMode.Force);
+    }
+
+    public void FreezeMovement(bool isFreeze)
+    {
+        if (isFreeze)
+        {
+            _rb.linearVelocity = Vector3.zero;
+        }
+        _canMove = !isFreeze;
+    }
+
+    // Grappling movement logic
+    public void JumpToPosition(Vector3 targetPosition, float trajectoryHeight)
+    {
+        _velocityToSet = CalculateJumpVelocity(transform.position, targetPosition, trajectoryHeight);
+        Invoke(nameof(SetVelocity), 0.1f);
+    }
+
+    private Vector3 _velocityToSet;
+    private void SetVelocity()
+    {
+        _rb.linearVelocity = _velocityToSet;
+    }
+    public Vector3 CalculateJumpVelocity(Vector3 startPoint, Vector3 endPoint, float trajectoryHeight)
+    {
+        float gravity = Physics.gravity.y;
+        float displacementY = endPoint.y - startPoint.y;
+        Vector3 displacementXZ = new Vector3(endPoint.x - startPoint.x, 0f, endPoint.z - startPoint.z);
+
+        Vector3 velocityY = Vector3.up * Mathf.Sqrt(-2 * gravity * trajectoryHeight);
+        Vector3 velocityXZ = displacementXZ / (Mathf.Sqrt(-2 * trajectoryHeight / gravity)
+            + Mathf.Sqrt(2 * (displacementY - trajectoryHeight) / gravity));
+
+        return velocityXZ + velocityY;
     }
 }
