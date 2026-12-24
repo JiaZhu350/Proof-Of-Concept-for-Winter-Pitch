@@ -1934,9 +1934,12 @@ MonoBehaviour:
   _rb: {fileID: 1978944390}
   _speedLevel: {fileID: 1408084777}
   _baseSpeed: 10
-  whatIsGround:
+  _whatIsGround:
     serializedVersion: 2
     m_Bits: 64
+  _jumpForce: 10
+  _dashForce: 30
+  _dashingSpeedInc: 10
 --- !u!4 &1978944389
 Transform:
   m_ObjectHideFlags: 0
